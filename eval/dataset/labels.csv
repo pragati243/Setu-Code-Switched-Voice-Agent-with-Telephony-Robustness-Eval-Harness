@@ -1,0 +1,49 @@
+filename,code_switch_density,ground_truth_transcript,expected_intent,expected_tool_call,voice
+000_low_check_appointment_status.wav,low,"What is the status of my appointment, ID 1001?",check_appointment_status,check_appointment_status,hi-IN-SwaraNeural
+001_low_check_appointment_status.wav,low,Can you check appointment number 1002 for me please?,check_appointment_status,check_appointment_status,hi-IN-MadhurNeural
+002_low_check_appointment_status.wav,low,Mera appointment 1003 confirm hai kya?,check_appointment_status,check_appointment_status,en-IN-NeerjaNeural
+003_low_check_appointment_status.wav,low,Please tell me the status of appointment 1004.,check_appointment_status,check_appointment_status,en-IN-PrabhatNeural
+004_med_check_appointment_status.wav,med,"Mera appointment 1001 hai, can you check the status please?",check_appointment_status,check_appointment_status,hi-IN-SwaraNeural
+005_med_check_appointment_status.wav,med,"Can you check status, mera appointment number 1002 tha?",check_appointment_status,check_appointment_status,hi-IN-MadhurNeural
+006_med_check_appointment_status.wav,med,"I need to know, appointment 1003 confirmed hai ya nahi?",check_appointment_status,check_appointment_status,en-IN-NeerjaNeural
+007_med_check_appointment_status.wav,med,"Please check karo, appointment 1004 ka status kya hai?",check_appointment_status,check_appointment_status,en-IN-PrabhatNeural
+008_high_check_appointment_status.wav,high,"Mera appointment status check karo please, 1001 number hai.",check_appointment_status,check_appointment_status,hi-IN-SwaraNeural
+009_high_check_appointment_status.wav,high,Kya aap bata sakte ho ki mera appointment 1002 confirm hua ya nahi?,check_appointment_status,check_appointment_status,hi-IN-MadhurNeural
+010_high_check_appointment_status.wav,high,"Please batao, appointment 1003 ka status abhi kya chal raha hai?",check_appointment_status,check_appointment_status,en-IN-NeerjaNeural
+011_high_check_appointment_status.wav,high,"Ek baar check kar do please, appointment 1004 confirmed hai kya abhi tak?",check_appointment_status,check_appointment_status,en-IN-PrabhatNeural
+012_low_reschedule_appointment.wav,low,I would like to reschedule appointment 1002 to September 20th.,reschedule_appointment,reschedule_appointment,hi-IN-SwaraNeural
+013_low_reschedule_appointment.wav,low,Please move my appointment 1003 to 3 PM tomorrow.,reschedule_appointment,reschedule_appointment,hi-IN-MadhurNeural
+014_low_reschedule_appointment.wav,low,Mujhe apna appointment 1004 next week ke liye chahiye.,reschedule_appointment,reschedule_appointment,en-IN-NeerjaNeural
+015_low_reschedule_appointment.wav,low,Can you reschedule appointment 1005 to next Monday please?,reschedule_appointment,reschedule_appointment,en-IN-PrabhatNeural
+016_med_reschedule_appointment.wav,med,"I want to reschedule, appointment 1002 ko next week kar dijiye.",reschedule_appointment,reschedule_appointment,hi-IN-SwaraNeural
+017_med_reschedule_appointment.wav,med,"Please reschedule appointment 1003, mujhe Monday ko chahiye.",reschedule_appointment,reschedule_appointment,hi-IN-MadhurNeural
+018_med_reschedule_appointment.wav,med,"Mujhe apna appointment 1004 ka time change karna hai, 4 baje kar do.",reschedule_appointment,reschedule_appointment,en-IN-NeerjaNeural
+019_med_reschedule_appointment.wav,med,"Can you move it, appointment 1005 ko 10 baje kar dijiye please?",reschedule_appointment,reschedule_appointment,en-IN-PrabhatNeural
+020_high_reschedule_appointment.wav,high,"Aap appointment 1002 ko reschedule kar sakte ho kya, next Tuesday ko?",reschedule_appointment,reschedule_appointment,hi-IN-SwaraNeural
+021_high_reschedule_appointment.wav,high,"Please appointment 1003 ka time change kar do, mujhe 2 baje chahiye.",reschedule_appointment,reschedule_appointment,hi-IN-MadhurNeural
+022_high_reschedule_appointment.wav,high,"Ek minute, mujhe apna appointment 1004 reschedule karna hai kal ke liye.",reschedule_appointment,reschedule_appointment,en-IN-NeerjaNeural
+023_high_reschedule_appointment.wav,high,"Kya aap mera appointment 1005 shift kar sakte ho, Friday subah ke liye?",reschedule_appointment,reschedule_appointment,en-IN-PrabhatNeural
+024_low_cancel_appointment.wav,low,I want to cancel appointment 1001.,cancel_appointment,,hi-IN-SwaraNeural
+025_low_cancel_appointment.wav,low,Please cancel my appointment number 1003.,cancel_appointment,,hi-IN-MadhurNeural
+026_low_cancel_appointment.wav,low,"Mujhe apna appointment cancel karna hai, number 1004.",cancel_appointment,,en-IN-NeerjaNeural
+027_low_cancel_appointment.wav,low,Can you cancel appointment 1005 for me please?,cancel_appointment,,en-IN-PrabhatNeural
+028_med_cancel_appointment.wav,med,"Appointment 1001 cancel karna hai, is that possible right now?",cancel_appointment,,hi-IN-SwaraNeural
+029_med_cancel_appointment.wav,med,"Cancel kar do please, appointment number 1002.",cancel_appointment,,hi-IN-MadhurNeural
+030_med_cancel_appointment.wav,med,"I need to cancel, mera appointment 1003 wala.",cancel_appointment,,en-IN-NeerjaNeural
+031_med_cancel_appointment.wav,med,"Please cancel it, appointment 1004 ab nahi chahiye mujhe.",cancel_appointment,,en-IN-PrabhatNeural
+032_high_cancel_appointment.wav,high,"Main apna appointment cancel karna chahta hoon, 1001 wala, abhi please.",cancel_appointment,,hi-IN-SwaraNeural
+033_high_cancel_appointment.wav,high,"Please cancel kar do mera appointment, 1002 number, kyunki main nahi aa sakta.",cancel_appointment,,hi-IN-MadhurNeural
+034_high_cancel_appointment.wav,high,"Aap mera appointment 1003 turant cancel kar sakte ho kya, please?",cancel_appointment,,en-IN-NeerjaNeural
+035_high_cancel_appointment.wav,high,"Ek kaam karo, mera appointment 1004 cancel kar do abhi ke abhi.",cancel_appointment,,en-IN-PrabhatNeural
+036_low_general_query.wav,low,What services does the clinic provide?,general_query,,hi-IN-SwaraNeural
+037_low_general_query.wav,low,Can you tell me your working hours?,general_query,,hi-IN-MadhurNeural
+038_low_general_query.wav,low,Aap log Saturday ko open rehte ho kya?,general_query,,en-IN-NeerjaNeural
+039_low_general_query.wav,low,What is your clinic's address?,general_query,,en-IN-PrabhatNeural
+040_med_general_query.wav,med,"Aap log kaunsi services provide karte ho, thoda batao please?",general_query,,hi-IN-SwaraNeural
+041_med_general_query.wav,med,"I need help, aap log kis time tak khula rehte ho?",general_query,,hi-IN-MadhurNeural
+042_med_general_query.wav,med,"Can you tell me, Sunday ko clinic khula rehta hai kya?",general_query,,en-IN-NeerjaNeural
+043_med_general_query.wav,med,"Mujhe janna hai, parking available hai kya clinic mein?",general_query,,en-IN-PrabhatNeural
+044_high_general_query.wav,high,"Aap log kaunsi services provide karte ho, jaldi se batao please?",general_query,,hi-IN-SwaraNeural
+045_high_general_query.wav,high,Kya aap bata sakte ho ki clinic Sunday ko khula rehta hai kya?,general_query,,hi-IN-MadhurNeural
+046_high_general_query.wav,high,"Ek baat batao, parking ki facility hai kya yahan par clinic mein?",general_query,,en-IN-NeerjaNeural
+047_high_general_query.wav,high,"Please jaldi batao, aap logon ka lunch break kab hota hai?",general_query,,en-IN-PrabhatNeural

@@ -9,3 +9,7 @@ python-dotenv>=1.0.1
 faster-whisper>=1.2.1
 edge-tts>=7.2.8
 webrtcvad-wheels>=2.0.10
+jiwer>=4.0.0
+scipy>=1.14.0
+imageio-ffmpeg>=0.6.0
+Unidecode>=1.4.0
