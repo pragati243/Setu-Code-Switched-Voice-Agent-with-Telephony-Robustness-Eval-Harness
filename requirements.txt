@@ -13,3 +13,4 @@ jiwer>=4.0.0
 scipy>=1.14.0
 imageio-ffmpeg>=0.6.0
 Unidecode>=1.4.0
+asyncpg>=0.31.0

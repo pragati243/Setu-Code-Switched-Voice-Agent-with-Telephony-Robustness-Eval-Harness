@@ -28,9 +28,22 @@ class Settings(BaseSettings):
     vad_start_trigger_frames: int = 3
     vad_end_silence_ms: int = 600
 
+    postgres_host: str = "127.0.0.1"
+    postgres_port: int = 5432
+    postgres_db: str = "setu"
+    postgres_user: str = "setu"
+    postgres_password: str = "setu"
+
     @property
     def tools_api_url(self) -> str:
         return f"http://{self.tools_api_host}:{self.tools_api_port}"
+
+    @property
+    def postgres_dsn(self) -> str:
+        return (
+            f"postgresql://{self.postgres_user}:{self.postgres_password}"
+            f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
+        )
 
 
 @lru_cache
