@@ -13,6 +13,21 @@ class Settings(BaseSettings):
     tools_api_port: int = 8001
     tools_api_db_path: str = "server/tools_api/seed_data.sqlite"
 
+    gateway_host: str = "127.0.0.1"
+    gateway_port: int = 8000
+
+    whisper_model_size: str = "small"
+    whisper_device: str = "cpu"
+    whisper_compute_type: str = "int8"
+
+    tts_voice: str = "hi-IN-SwaraNeural"
+
+    vad_sample_rate: int = 16000
+    vad_frame_ms: int = 30
+    vad_aggressiveness: int = 2
+    vad_start_trigger_frames: int = 3
+    vad_end_silence_ms: int = 600
+
     @property
     def tools_api_url(self) -> str:
         return f"http://{self.tools_api_host}:{self.tools_api_port}"

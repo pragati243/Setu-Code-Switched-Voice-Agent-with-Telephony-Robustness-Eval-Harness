@@ -1,3 +1,4 @@
+import asyncio
 import subprocess
 import sys
 import time
@@ -30,7 +31,7 @@ def _wait_for_health(url: str, timeout_s: float = 15.0) -> None:
     raise RuntimeError(f"tools_api did not become healthy at {url} in time")
 
 
-def main() -> None:
+async def main() -> None:
     settings = get_settings()
     if not settings.anthropic_api_key:
         raise SystemExit("Set ANTHROPIC_API_KEY (see .env.example) before running the pipeline.")
@@ -50,7 +51,7 @@ def main() -> None:
         _wait_for_health(settings.tools_api_url)
 
         for utterance in SAMPLE_UTTERANCES:
-            state = run_agent(utterance)
+            state = await run_agent(utterance)
             print(f"\n> {utterance}")
             print(f"  intent:      {state.get('intent')}")
             print(f"  risk_tier:   {state.get('risk_tier')}")
@@ -62,4 +63,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    asyncio.run(main())

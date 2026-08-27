@@ -1,6 +1,6 @@
 from typing import TypedDict
 
-from anthropic import Anthropic
+from anthropic import AsyncAnthropic
 from langgraph.graph import END, StateGraph
 
 from server.agent.risk_tiering import RiskTier, classify_risk
@@ -45,7 +45,8 @@ _ROUTE_INTENT_TOOL = {
 
 _CLASSIFY_SYSTEM_PROMPT = (
     "You are the intent router for Setu, a voice agent at a clinic's appointment "
-    "desk in India. Callers frequently code-switch between Hindi and English. "
+    "desk in India. Callers frequently code-switch between Hindi and English, and "
+    "the transcript may mix Devanagari and Latin script since it comes from ASR. "
     "Call route_intent exactly once with the best-fit classification."
 )
 
@@ -70,12 +71,12 @@ class AgentState(TypedDict, total=False):
     response: str
 
 
-def _client() -> Anthropic:
-    return Anthropic(api_key=get_settings().anthropic_api_key)
+def _client() -> AsyncAnthropic:
+    return AsyncAnthropic(api_key=get_settings().anthropic_api_key)
 
 
-def classify_intent_node(state: AgentState) -> dict:
-    message = _client().messages.create(
+async def classify_intent_node(state: AgentState) -> dict:
+    message = await _client().messages.create(
         model=get_settings().anthropic_model,
         max_tokens=256,
         system=_CLASSIFY_SYSTEM_PROMPT,
@@ -96,18 +97,18 @@ def risk_tier_node(state: AgentState) -> dict:
     return {"risk_tier": classify_risk(state["intent"]).value}
 
 
-def call_tool_node(state: AgentState) -> dict:
-    result = call_tool(state["intent"], state.get("tool_args", {}))
+async def call_tool_node(state: AgentState) -> dict:
+    result = await call_tool(state["intent"], state.get("tool_args", {}))
     return {"tool_result": result}
 
 
-def generate_response_node(state: AgentState) -> dict:
+async def generate_response_node(state: AgentState) -> dict:
     user_content = (
         f"Caller said: {state['transcript']}\n"
         f"Tool result (JSON): {state['tool_result']}\n"
         "Summarize this result for the caller."
     )
-    message = _client().messages.create(
+    message = await _client().messages.create(
         model=get_settings().anthropic_model,
         max_tokens=200,
         system=_RESPONSE_SYSTEM_PROMPT,
@@ -116,8 +117,8 @@ def generate_response_node(state: AgentState) -> dict:
     return {"response": message.content[0].text}
 
 
-def respond_directly_node(state: AgentState) -> dict:
-    message = _client().messages.create(
+async def respond_directly_node(state: AgentState) -> dict:
+    message = await _client().messages.create(
         model=get_settings().anthropic_model,
         max_tokens=200,
         system=_RESPONSE_SYSTEM_PROMPT,
@@ -126,7 +127,7 @@ def respond_directly_node(state: AgentState) -> dict:
     return {"response": message.content[0].text}
 
 
-def escalate_node(state: AgentState) -> dict:
+async def escalate_node(state: AgentState) -> dict:
     return {"response": _ESCALATION_MESSAGE}
 
 
@@ -169,8 +170,8 @@ def build_graph():
 _GRAPH = None
 
 
-def run_agent(transcript: str) -> AgentState:
+async def run_agent(transcript: str) -> AgentState:
     global _GRAPH
     if _GRAPH is None:
         _GRAPH = build_graph()
-    return _GRAPH.invoke({"transcript": transcript})
+    return await _GRAPH.ainvoke({"transcript": transcript})

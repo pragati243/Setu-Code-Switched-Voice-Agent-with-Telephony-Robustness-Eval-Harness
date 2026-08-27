@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Setu — Voice Agent</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+  #status { font-weight: 600; margin: 1rem 0; }
+  #log { border: 1px solid #ccc; border-radius: 6px; padding: 0.75rem; height: 320px; overflow-y: auto; }
+  .turn { margin-bottom: 0.75rem; }
+  .turn .transcript { color: #555; }
+  .turn .response { font-weight: 600; }
+  .risk-high { color: #b00020; }
+  button { padding: 0.5rem 1rem; font-size: 1rem; }
+</style>
+</head>
+<body>
+  <h1>Setu — Voice Agent</h1>
+  <label>Gateway WS URL: <input id="wsUrl" size="30" value="ws://127.0.0.1:8000/ws" /></label>
+  <div>
+    <button id="startBtn">Start</button>
+    <button id="stopBtn" disabled>Stop</button>
+  </div>
+  <div id="status">idle</div>
+  <div id="log"></div>
+
+<script>
+const PCM_WORKLET_SOURCE = `
+class PCMCaptureProcessor extends AudioWorkletProcessor {
+  constructor(options) {
+    super();
+    this.targetRate = options.processorOptions.targetSampleRate;
+    this.ratio = sampleRate / this.targetRate;
+    this.carry = new Float32Array(0);
+    this.pos = 0;
+  }
+
+  process(inputs) {
+    const channel = inputs[0] && inputs[0][0];
+    if (!channel || channel.length === 0) return true;
+
+    const combined = new Float32Array(this.carry.length + channel.length);
+    combined.set(this.carry, 0);
+    combined.set(channel, this.carry.length);
+
+    const outSamples = [];
+    let pos = this.pos;
+    while (Math.floor(pos) + 1 < combined.length) {
+      const idx = Math.floor(pos);
+      const frac = pos - idx;
+      outSamples.push(combined[idx] * (1 - frac) + combined[idx + 1] * frac);
+      pos += this.ratio;
+    }
+
+    const consumedUpTo = Math.floor(pos);
+    this.carry = combined.slice(consumedUpTo);
+    this.pos = pos - consumedUpTo;
+
+    if (outSamples.length > 0) {
+      const pcm16 = new Int16Array(outSamples.length);
+      for (let i = 0; i < outSamples.length; i++) {
+        const s = Math.max(-1, Math.min(1, outSamples[i]));
+        pcm16[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+      }
+      this.port.postMessage(pcm16.buffer, [pcm16.buffer]);
+    }
+    return true;
+  }
+}
+registerProcessor('pcm-capture-processor', PCMCaptureProcessor);
+`;
+
+const TARGET_SAMPLE_RATE = 16000;
+
+const statusEl = document.getElementById('status');
+const logEl = document.getElementById('log');
+const startBtn = document.getElementById('startBtn');
+const stopBtn = document.getElementById('stopBtn');
+const wsUrlInput = document.getElementById('wsUrl');
+
+let audioCtx = null;
+let micStream = null;
+let workletNode = null;
+let ws = null;
+let currentAudioEl = null;
+
+function setStatus(text) {
+  statusEl.textContent = text;
+}
+
+function appendTurn(transcript, response, riskTier) {
+  const div = document.createElement('div');
+  div.className = 'turn';
+  const riskClass = riskTier === 'high' ? 'risk-high' : '';
+  div.innerHTML = `
+    <div class="transcript">You: ${transcript}</div>
+    <div class="response ${riskClass}">Setu: ${response}</div>
+  `;
+  logEl.appendChild(div);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+function stopPlayback() {
+  if (currentAudioEl) {
+    currentAudioEl.pause();
+    currentAudioEl.currentTime = 0;
+    currentAudioEl = null;
+  }
+}
+
+function playAudioBlob(blob) {
+  stopPlayback();
+  const url = URL.createObjectURL(blob);
+  const audioEl = new Audio(url);
+  currentAudioEl = audioEl;
+  audioEl.addEventListener('ended', () => URL.revokeObjectURL(url));
+  audioEl.play().catch((err) => console.error('playback failed', err));
+}
+
+async function start() {
+  startBtn.disabled = true;
+
+  ws = new WebSocket(wsUrlInput.value);
+
+  ws.onopen = async () => {
+    setStatus('listening');
+    stopBtn.disabled = false;
+    await startMicCapture();
+  };
+
+  ws.onmessage = (event) => {
+    if (typeof event.data === 'string') {
+      const msg = JSON.parse(event.data);
+      handleControlMessage(msg);
+    } else {
+      playAudioBlob(event.data);
+    }
+  };
+
+  ws.onclose = () => setStatus('disconnected');
+  ws.onerror = (err) => console.error('websocket error', err);
+}
+
+let lastHeardText = '';
+
+function handleControlMessage(msg) {
+  if (msg.type === 'state') {
+    setStatus(msg.value);
+  } else if (msg.type === 'transcript') {
+    lastHeardText = msg.text;
+    setStatus(`heard: "${msg.text}"`);
+  } else if (msg.type === 'response_text') {
+    appendTurn(lastHeardText, msg.text, msg.risk_tier);
+  } else if (msg.type === 'cancel_playback') {
+    stopPlayback();
+  } else if (msg.type === 'error') {
+    console.error('gateway error:', msg.message);
+  }
+}
+
+async function startMicCapture() {
+  micStream = await navigator.mediaDevices.getUserMedia({
+    audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
+  });
+
+  audioCtx = new AudioContext();
+  const blob = new Blob([PCM_WORKLET_SOURCE], { type: 'application/javascript' });
+  await audioCtx.audioWorklet.addModule(URL.createObjectURL(blob));
+
+  const source = audioCtx.createMediaStreamSource(micStream);
+  workletNode = new AudioWorkletNode(audioCtx, 'pcm-capture-processor', {
+    processorOptions: { targetSampleRate: TARGET_SAMPLE_RATE },
+  });
+
+  workletNode.port.onmessage = (event) => {
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(event.data);
+    }
+  };
+
+  source.connect(workletNode);
+}
+
+function stop() {
+  stopBtn.disabled = true;
+  startBtn.disabled = false;
+
+  if (workletNode) workletNode.disconnect();
+  if (micStream) micStream.getTracks().forEach((t) => t.stop());
+  if (audioCtx) audioCtx.close();
+  if (ws) ws.close();
+  stopPlayback();
+
+  setStatus('idle');
+}
+
+startBtn.addEventListener('click', start);
+stopBtn.addEventListener('click', stop);
+</script>
+</body>
+</html>
