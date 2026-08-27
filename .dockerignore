@@ -1,0 +1,11 @@
+.venv/
+venv/
+.git/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.sqlite
+eval/
+client/
+scripts/
+.env

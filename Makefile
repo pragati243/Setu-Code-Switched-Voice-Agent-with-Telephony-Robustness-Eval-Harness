@@ -1,8 +1,12 @@
-.PHONY: dev tools-api gateway dataset degrade eval report clean
+.PHONY: dev dev-down tools-api gateway dataset degrade eval report clean
 
 dev:
-	@echo "Run in two terminals: 'make tools-api' and 'make gateway', then open client/index.html"
+	docker compose up --build
 
+dev-down:
+	docker compose down
+
+# local (non-Docker) dev — faster iteration, run in two terminals alongside Postgres
 tools-api:
 	python -m uvicorn server.tools_api.main:app --host 127.0.0.1 --port 8001
 

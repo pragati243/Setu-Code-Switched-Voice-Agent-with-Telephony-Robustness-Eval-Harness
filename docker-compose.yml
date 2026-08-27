@@ -1,0 +1,55 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: setu
+      POSTGRES_PASSWORD: setu
+      POSTGRES_DB: setu
+    # No host port mapping by default: gateway/tools_api reach this over the internal
+    # compose network (postgres:5432) regardless. Uncomment to inspect the DB from the
+    # host with psql/a GUI client — pick a free host port, 5432 is often already taken
+    # by a local Postgres install.
+    # ports:
+    #   - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U setu"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  tools_api:
+    build: .
+    command: uvicorn server.tools_api.main:app --host 0.0.0.0 --port 8001
+    ports:
+      - "8001:8001"
+    env_file:
+      - .env
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  gateway:
+    build: .
+    command: uvicorn server.gateway.main:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      TOOLS_API_HOST: tools_api
+      POSTGRES_HOST: postgres
+    depends_on:
+      postgres:
+        condition: service_healthy
+      tools_api:
+        condition: service_healthy
+    volumes:
+      - whisper_cache:/root/.cache/huggingface
+
+volumes:
+  postgres_data:
+  whisper_cache:
